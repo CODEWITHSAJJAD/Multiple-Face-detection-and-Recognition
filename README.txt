@@ -198,10 +198,8 @@ Q: Model files not downloading
 A: Check internet connection, manually download from OpenCV GitHub
 
 ================================================================================
-13. EDUCATIONAL VALUE (For University Project)
+13.This project demonstrates:
 ================================================================================
-
-This project demonstrates:
 
 1. Deep Learning in Computer Vision
    - YuNet uses CNN for detection
