@@ -185,9 +185,7 @@ CONF_THRESHOLD  = 0.55     # Detection confidence
 
 ---
 
-## 13. Educational Value (For University Project)
-
-This project demonstrates:
+## 13. This project demonstrates:
 
 1. **Deep Learning in Computer Vision**
    - YuNet uses CNN for detection
@@ -215,5 +213,3 @@ This project demonstrates:
 This project is for educational purposes.
 
 ---
-
-*End of Documentation*
