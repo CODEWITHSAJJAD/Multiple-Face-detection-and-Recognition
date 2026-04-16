@@ -15,12 +15,12 @@ ensure_models()
 
 SFACE_MODEL = model_path("face_recognition_sface_2021dec.onnx")
 
-# ─── Tunable thresholds ───────────────────────────────────────────────────────
+# Tunable thresholds
 # Cosine similarity: 1.0 = perfect match. Lower → more liberal matching.
 COSINE_THRESHOLD = 0.363   # SFace paper recommended value
 # L2 distance (alternative kept for reference, not used by default)
 L2_THRESHOLD = 1.128
-# ─────────────────────────────────────────────────────────────────────────────
+
 
 
 class FaceRecognizer:
@@ -36,19 +36,19 @@ class FaceRecognizer:
 
         self.load()
 
-    # ── Embedding ─────────────────────────────────────────────────────────────
+    # Embedding
 
     def _embed(self, aligned_face):
         """Compute a normalised 128-D embedding from an aligned face crop."""
         feature = self.recognizer.feature(aligned_face)
         return feature  # already L2-normalised by SFace
 
-    # ── Database Management ───────────────────────────────────────────────────
+    #  Database Management
 
     def add_person(self, aligned_face, name):
         """
         Add one face sample for a person.
-        Multiple samples → averaged embedding for robustness.
+        Multiple samples -> averaged embedding for robustness.
         """
         emb = self._embed(aligned_face)
 
@@ -83,17 +83,9 @@ class FaceRecognizer:
     def list_names(self):
         return [v["name"] for v in self.persons.values()]
 
-    # ── Recognition ──────────────────────────────────────────────────────────
+    #  Recognition
 
     def recognize(self, aligned_face):
-        """
-        Compare face against all enrolled persons.
-
-        Returns:
-            (name, confidence_pct)
-            name = "Unknown" if no match exceeds threshold
-            confidence_pct = 0-100 float
-        """
         if not self.persons:
             return "Unknown", 0.0
 
@@ -124,8 +116,7 @@ class FaceRecognizer:
             conf_pct = (best_score - COSINE_THRESHOLD) / (1.0 - COSINE_THRESHOLD) * 100.0
         else:
             conf_pct = best_score / COSINE_THRESHOLD * 40.0  # show partial score for unknown
-
-        return best_name, round(conf_pct, 1)
+        return best_name, round(conf_pct, 1)   # name = "Unknown" if no match exceeds threshold confidence_pct = 0-100
 
     # ── Persistence ───────────────────────────────────────────────────────────
 

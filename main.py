@@ -1,14 +1,6 @@
 """
-Face Recognition System — Main Entry Point
-==========================================
-Uses:
-  • YuNet  (cv2.FaceDetectorYN)        — detection
-  • SFace  (cv2.FaceRecognizerSF)      — recognition
-
-Performance features:
-  • Dedicated capture thread  → no frame grab blocking
-  • Recognition every N frames → keeps display at full FPS
-  • FPS counter overlay
+YuNet  (cv2.FaceDetectorYN)        — detection
+SFace  (cv2.FaceRecognizerSF)      — recognition
 """
 
 import cv2
@@ -20,17 +12,14 @@ from face_detection import FaceDetector
 from face_recognition import FaceRecognizer
 
 
-# ─── Performance Tuning ───────────────────────────────────────────────────────
+#  Performance Tuning
 CAPTURE_WIDTH   = 640
 CAPTURE_HEIGHT  = 480
 RECOGNIZE_EVERY = 3        # Run recognition on every Nth frame (1 = every frame)
 CONF_THRESHOLD  = 0.55     # YuNet detection confidence (lower = catch more faces)
-# ─────────────────────────────────────────────────────────────────────────────
 
 
-# ══════════════════════════════════════════════════════════════════════════════
 #  Threaded Frame Grabber — decouples capture from processing
-# ══════════════════════════════════════════════════════════════════════════════
 
 class FrameGrabber(threading.Thread):
     """Continuously reads frames into a queue so the main loop never blocks."""
@@ -67,9 +56,7 @@ class FrameGrabber(threading.Thread):
         self.cap.release()
 
 
-# ══════════════════════════════════════════════════════════════════════════════
 #  HUD Overlay
-# ══════════════════════════════════════════════════════════════════════════════
 
 def draw_hud(frame, fps, db_count, mode="webcam"):
     h, w = frame.shape[:2]
@@ -92,9 +79,7 @@ def draw_hud(frame, fps, db_count, mode="webcam"):
     return frame
 
 
-# ══════════════════════════════════════════════════════════════════════════════
 #  Core Processing Loop
-# ══════════════════════════════════════════════════════════════════════════════
 
 def run(source=0):
     detector   = FaceDetector(conf_threshold=CONF_THRESHOLD)
@@ -131,7 +116,7 @@ def run(source=0):
 
         frame_idx += 1
 
-        # ── Detection + Recognition (throttled) ────────────────────────────
+        # Detection + Recognition (throttled)
         if frame_idx % RECOGNIZE_EVERY == 0:
             faces = detector.detect(frame)
             labels = []
@@ -146,11 +131,11 @@ def run(source=0):
             cached_faces  = faces
             cached_labels = labels
 
-        # ── Draw ───────────────────────────────────────────────────────────
+        # Draw
         display = FaceDetector.draw(frame, cached_faces, cached_labels)
         display = draw_hud(display, fps_display, recognizer.count())
 
-        # ── FPS ────────────────────────────────────────────────────────────
+        # FPS
         fps_counter += 1
         elapsed = time.time() - fps_time
         if elapsed >= 0.5:
@@ -160,7 +145,7 @@ def run(source=0):
 
         cv2.imshow("Face Recognition", display)
 
-        # ── Keyboard Input ─────────────────────────────────────────────────
+        # Keyboard Input
         key = cv2.waitKey(1) & 0xFF
 
         if key == ord('q'):
@@ -203,18 +188,13 @@ def run(source=0):
     cv2.destroyAllWindows()
 
 
-# ══════════════════════════════════════════════════════════════════════════════
-#  Entry Point
-# ══════════════════════════════════════════════════════════════════════════════
 
 def main():
     print("""
-╔══════════════════════════════╗
-║     FACE RECOGNITION SYSTEM  ║
-╠══════════════════════════════╣
-║  1. Webcam                   ║
-║  2. Video file               ║
-╚══════════════════════════════╝""")
+    Face Detection and Recognition System
+    1 for Webcam
+    2 for Video
+""")
 
     choice = input("Choice [1/2]: ").strip()
 

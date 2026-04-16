@@ -15,18 +15,13 @@ YUNET_MODEL = model_path("face_detection_yunet_2023mar.onnx")
 
 class FaceDetector:
     def __init__(self, input_size=(640, 480), conf_threshold=0.6, nms_threshold=0.3):
-        """
-        Args:
-            input_size:      (width, height) of input frames
-            conf_threshold:  Minimum detection confidence (0-1). Lower → catches more faces
-            nms_threshold:   Non-max suppression overlap threshold
-        """
+
         self.detector = cv2.FaceDetectorYN.create(
             YUNET_MODEL,
             "",
-            input_size,
-            score_threshold=conf_threshold,
-            nms_threshold=nms_threshold,
+            input_size,  #(width, height) of input frames
+            score_threshold=conf_threshold,   #Minimum detection confidence (0-1). Lower → catches more faces
+            nms_threshold=nms_threshold,   #Non-max suppression overlap threshold
             top_k=50,
         )
         self._input_size = input_size
@@ -40,12 +35,6 @@ class FaceDetector:
     def detect(self, frame):
         """
         Detect faces in a BGR frame.
-
-        Returns:
-            List of dicts with keys:
-              'box'  -> (x, y, w, h) ints
-              'conf' -> float 0-1
-              'landmarks' -> 10 float values (5 keypoints × 2)
         """
         h, w = frame.shape[:2]
         self.set_input_size(w, h)
@@ -69,18 +58,15 @@ class FaceDetector:
 
             if bw > 0 and bh > 0:
                 faces.append({
-                    "box": (x, y, bw, bh),
-                    "conf": conf,
-                    "landmarks": landmarks,
+                    "box": (x, y, bw, bh),  #(x, y, w, h) ints
+                    "conf": conf,  #float 0-1
+                    "landmarks": landmarks,   #10 float values (5 keypoints × 2)
                 })
 
         return faces
 
     def get_aligned_face(self, frame, face_info, size=112):
-        """
-        Return a face crop suitable for SFace recognition.
-        Uses the 5 facial landmarks to align the crop.
-        """
+
         x, y, w, h = face_info["box"]
         landmarks = face_info["landmarks"]
 
@@ -101,10 +87,6 @@ class FaceDetector:
     @staticmethod
     def draw(frame, faces, labels=None):
         """
-        Draw bounding boxes and optional labels on a copy of frame.
-        Always prefixes the face index so unknown faces read "#1 Unknown".
-
-        Args:
             faces:  list of face dicts from detect()
             labels: list of (name, conf_pct) tuples; optional
         """
@@ -130,6 +112,8 @@ class FaceDetector:
                 label, cv2.FONT_HERSHEY_SIMPLEX, 0.55, 1
             )
             ty = max(y - 4, th + 6)
+
+            #Draw bounding boxes and optional labels on a copy of frame.
             cv2.rectangle(
                 out,
                 (x, ty - th - 4),
@@ -148,13 +132,7 @@ class FaceDetector:
 
     @staticmethod
     def highlight_face(frame, faces, active_index):
-        """
-        Return a frame where:
-          • All faces are dimmed with their number shown
-          • The active face is highlighted with a thick cyan border + label
-        Used during the add-person workflow so the user clearly sees which
-        face they are naming.
-        """
+
         # Dim the whole frame slightly
         out = (frame * 0.55).astype(frame.dtype)
 

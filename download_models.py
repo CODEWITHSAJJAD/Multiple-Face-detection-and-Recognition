@@ -1,6 +1,5 @@
 """
 Auto-download YuNet (detector) and SFace (recognizer) ONNX models.
-Models are cached in the script directory so they are only downloaded once.
 """
 import os
 import urllib.request
@@ -54,4 +53,4 @@ def model_path(filename):
 
 if __name__ == "__main__":
     ensure_models()
-    print("[✓] All models ready.")
+    print("All models ready.")
